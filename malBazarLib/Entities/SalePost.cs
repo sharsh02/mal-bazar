@@ -1,0 +1,50 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace malBazarLib.Entities
+{
+    [Table("sale_post", Schema = "mal_bazar")]
+    public class SalePost
+    {
+        [Key]
+        [Column("id")]
+        public int Id { get; set; }
+
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("region_id")]
+        public int RegionId { get; set; }
+
+        [Column("category_id")]
+        public int CategoryId { get; set; }
+
+        [Column("age")]
+        public int Age { get; set; }
+
+        [Column("description")]
+        public string Description { get; set; }
+
+        [Column("price")]
+        public decimal Price { get; set; }
+
+        [Column("currency")]
+        public string Currency { get; set; }
+
+        [ForeignKey("UserId")]
+        public User User { get; set; }
+
+        [ForeignKey("RegionId")]
+        public Region Region { get; set; }
+
+        [ForeignKey("CategoryId")]
+        public Category Category { get; set; }
+
+        public ICollection<SalePostImage> Images { get; set; }
+    }
+}

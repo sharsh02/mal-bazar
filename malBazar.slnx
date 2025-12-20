@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="malBazar/malBazar.csproj" />
+  <Project Path="malBazarLib/malBazarLib.csproj" />
+</Solution>
