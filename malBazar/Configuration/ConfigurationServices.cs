@@ -47,6 +47,7 @@ namespace malBazar.Configuration
 
             services.AddScoped<IInfomationService, InfomationService>();
             services.AddScoped<IPostManageService, PostManageService>();
+            services.AddScoped<IAdminService, AdminService>();
             services.AddScoped<IAuthService, AuthService>();
         }
     }
