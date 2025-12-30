@@ -61,5 +61,24 @@ namespace malBazar.Services
             }
 
         }
+        public async Task<BaseResponseDto> GetFavoritesList(int userId)
+        {
+            try
+            {
+                BaseResponseDto<List<SalePost>> response = new BaseResponseDto<List<SalePost>>();
+                response.Data = await _dbContext.Favorites
+                    .Include(x => x.SalePost)
+                    .Where(x=> x.UserId == userId)
+                    .Select(x=>x.SalePost)
+                    .ToListAsync();
+                return response;
+            }
+            catch (Exception ex)
+            {
+
+                return new BaseResponseDto(500, "Internal error");
+            }
+
+        }
     }
 }

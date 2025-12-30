@@ -25,16 +25,23 @@ namespace malBazarLib.Entities
         public int CategoryId { get; set; }
 
         [Column("age")]
-        public int Age { get; set; }
+        public decimal Age { get; set; }
 
         [Column("description")]
         public string Description { get; set; }
+        [Column("title")]
+        public string Title { get; set; }
+
+        [Column("weight")]
+        public decimal Weight { get; set; }
 
         [Column("price")]
         public decimal Price { get; set; }
 
         [Column("currency")]
         public string Currency { get; set; }
+        [Column("create_date")]
+        public DateTime CreateDate { get; set; }
 
         [ForeignKey("UserId")]
         public User User { get; set; }
@@ -46,5 +53,7 @@ namespace malBazarLib.Entities
         public Category Category { get; set; }
 
         public ICollection<SalePostImage> Images { get; set; }
+        public ICollection<Favorite> Favorites { get; set; }
+
     }
 }

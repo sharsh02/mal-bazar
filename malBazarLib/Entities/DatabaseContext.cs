@@ -19,6 +19,8 @@ namespace malBazarLib.Entities
         public DbSet<Category> Categories { get; set; }
         public DbSet<SalePost> SalePosts { get; set; }
         public DbSet<SalePostImage> SalePostImages { get; set; }
+        public DbSet<UserPhone> UserPhones { get; set; }
+        public DbSet<Favorite> Favorites { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -38,6 +40,11 @@ namespace malBazarLib.Entities
                 .HasForeignKey(sp => sp.RegionId);
 
             modelBuilder.Entity<SalePost>()
+                .Property(sp => sp.CreateDate)
+                .HasColumnType("timestamptz")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            modelBuilder.Entity<SalePost>()
                 .HasOne(sp => sp.Category)
                 .WithMany()
                 .HasForeignKey(sp => sp.CategoryId);
@@ -46,6 +53,31 @@ namespace malBazarLib.Entities
                 .HasOne(spi => spi.SalePost)
                 .WithMany(sp => sp.Images)
                 .HasForeignKey(spi => spi.SalePostId);
+
+            modelBuilder.Entity<UserPhone>()
+                .HasKey(up => up.Id);
+
+            modelBuilder.Entity<UserPhone>()
+                .HasOne(up => up.User)
+                .WithMany(u => u.Phones)
+                .HasForeignKey(up => up.UserId);
+
+            modelBuilder.Entity<Favorite>()
+                .HasKey(f => f.Id);
+
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.User)
+                .WithMany(u => u.Favorites)
+                .HasForeignKey(f => f.UserId);
+
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.SalePost)
+                .WithMany(sp => sp.Favorites)
+                .HasForeignKey(f => f.PostId);
+
+            modelBuilder.Entity<Favorite>()
+                .HasIndex(f => new { f.UserId, f.PostId })
+                .IsUnique();
         }
     }
 }
