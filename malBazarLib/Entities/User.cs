@@ -23,6 +23,8 @@ namespace malBazarLib.Entities
 
         [Column("description")]
         public string? Description { get; set; }
+        [Column("isremove")]
+        public bool IsRemove { get; set; }
         public ICollection<UserPhone> Phones { get; set; }
         public ICollection<Favorite> Favorites { get; set; }
 

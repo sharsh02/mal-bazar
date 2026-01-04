@@ -10,16 +10,22 @@ namespace malBazar.Controllers
     public class UserController : ControllerBase
     {
         private readonly IInfomationService _informationService;
-
-        public UserController(IInfomationService informationService)
+        private readonly IAuthService _authService;
+        public UserController(IInfomationService informationService, IAuthService authService)
         {
             _informationService = informationService;
+            _authService = authService;
         }
 
         [HttpGet("favorites")]
         public async Task<BaseResponseDto> GetFavoritesList(int userId) 
         {
             return await _informationService.GetFavoritesList(userId);
+        }
+        [HttpPost("delete")]
+        public async Task<BaseResponseDto> DeleteUser(int userId)
+        {
+            return await _authService.DeleteUser(userId);
         }
     }
 }

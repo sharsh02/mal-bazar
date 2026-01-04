@@ -9,5 +9,7 @@ namespace malBazar.Interfaces
         Task<BaseResponseDto> GetRegionList();
         Task<BaseResponseDto> GetPostList();
         Task<BaseResponseDto> GetFavoritesList(int userId);
+        Task<BaseResponseDto<List<SalePost>>> GetPostsByUser(int userId);
+
     }
 }

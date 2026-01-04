@@ -50,6 +50,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+app.UseMiddleware<UserDeletedMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

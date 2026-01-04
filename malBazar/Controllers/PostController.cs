@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace malBazar.Controllers
 {
     [Route("api/[controller]")]
-    [Authorize]
+
     [ApiController]
     public class PostController : Controller
     {
@@ -23,7 +23,8 @@ namespace malBazar.Controllers
         }
 
         [HttpPost("create")]
-        public async Task<BaseResponseDto> Create(CreateSalePostDto request) 
+        [Authorize]
+        public async Task<BaseResponseDto> Create(CreateSalePostDto request)
         {
             return await _postManageService.CreatePost(request);
         }
@@ -32,6 +33,25 @@ namespace malBazar.Controllers
         {
             var salePosts = await _informationService.GetPostList();
             return salePosts;
+        }
+
+        [HttpPost("SetFavorite")]
+        [Authorize]
+        public async Task<BaseResponseDto> SetFavorite(SetFavoriteRequest request)
+        {
+            return await _postManageService.SetFavorite(request);
+        }
+        [HttpPost("RemoveFavorite")]
+        [Authorize]
+        public async Task<BaseResponseDto> RemovePostFromFavorites(SetFavoriteRequest request)
+        {
+            return await _postManageService.RemovePostFromFavorites(request);
+        }
+        [HttpGet("GetPostsByUser")]
+        [Authorize]
+        public async Task<BaseResponseDto> GetPostsByUser(int userId)
+        {
+            return await _informationService.GetPostsByUser(userId);
         }
     }
 }

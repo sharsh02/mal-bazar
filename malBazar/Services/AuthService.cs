@@ -48,7 +48,7 @@ namespace malBazar.Services
 
         public async Task<BaseResponseDto<string>> CheckUser(AuthRequest request)
         {
-            User user = _dbContext.Users.FirstOrDefault(x => x.Login == request.Login);
+            User user = _dbContext.Users.FirstOrDefault(x => x.Login == request.Login && !x.IsRemove);
             if (user == null)
             {
                 return new BaseResponseDto<string>(404, "User not found", null);
@@ -83,6 +83,17 @@ namespace malBazar.Services
             await _dbContext.SaveChangesAsync();
 
             return new BaseResponseDto<string>(200, "Registration successful", newUser.Id.ToString());
+        }
+        public async Task<BaseResponseDto> DeleteUser(int userId)
+        {
+            var user = _dbContext.Users.FirstOrDefault(x => x.Id == userId);
+            if (user == null)
+            {
+                return new BaseResponseDto(404, "User not found");
+            }
+            user.IsRemove = true;
+            await _dbContext.SaveChangesAsync();
+            return new BaseResponseDto(200, "User deleted successfully");
         }
 
     }

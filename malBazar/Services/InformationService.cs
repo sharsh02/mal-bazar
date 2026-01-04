@@ -80,5 +80,42 @@ namespace malBazar.Services
             }
 
         }
+        public async Task<BaseResponseDto<List<SalePost>>> GetPostsByUser(int userId)
+        {
+            try
+            {
+                bool isUserExists = _dbContext.Users.Any(x => x.Id == userId);
+                if (!isUserExists)
+                {
+                    return new BaseResponseDto<List<SalePost>>
+                    {
+                        Code = 404,
+                        Message = "User not found.",
+                        Data = null
+                    };
+                }
+
+                var posts = await _dbContext.SalePosts
+                    .Where(x => x.UserId == userId)
+                    .OrderByDescending(x => x.CreateDate)
+                    .ToListAsync();
+
+                return new BaseResponseDto<List<SalePost>>
+                {
+                    Code = 200,
+                    Message = "Posts retrieved successfully.",
+                    Data = posts
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponseDto<List<SalePost>>
+                {
+                    Code = 500,
+                    Message = $"Failed to retrieve posts: {ex.Message}",
+                    Data = null
+                };
+            }
+        }
     }
 }

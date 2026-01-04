@@ -18,10 +18,8 @@ namespace malBazar.Services
             _logger = logger;
         }
 
-        public async Task<BaseResponseDto> CreatePost(CreateSalePostDto request) 
+        public async Task<BaseResponseDto> CreatePost(CreateSalePostDto request)
         {
-
-            using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
             try
             {
@@ -66,8 +64,6 @@ namespace malBazar.Services
                     await _dbContext.SaveChangesAsync();
                 }
 
-                await transaction.CommitAsync();
-
                 return new BaseResponseDto
                 {
                     Code = 200,
@@ -76,7 +72,6 @@ namespace malBazar.Services
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 return new BaseResponseDto
                 {
                     Code = 500,
@@ -84,5 +79,121 @@ namespace malBazar.Services
                 };
             }
         }
+        public async Task<BaseResponseDto> SetFavorite(SetFavoriteRequest request)
+        {
+            try
+            {
+                bool isUser = _dbContext.Users.Any(x => x.Id == request.UserId);
+                if (!isUser)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "User not found."
+                    };
+                }
+
+                bool isPost = _dbContext.SalePosts.Any(x => x.Id == request.PostId && x.UserId != request.UserId);
+                if (!isPost)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "Post not found."
+                    };
+                }
+
+                bool isAlreadySetFavorite = _dbContext.Favorites.Any(x => x.UserId == request.UserId && x.PostId == request.PostId);
+                if (isAlreadySetFavorite)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 501,
+                        Message = "Post is already in favorites."
+                    };
+                }
+
+                await _dbContext.Favorites.AddAsync(new Favorite
+                {
+                    UserId = request.UserId,
+                    PostId = request.PostId
+                });
+
+                await _dbContext.SaveChangesAsync();
+
+                return new BaseResponseDto
+                {
+                    Code = 200,
+                    Message = "Post added to favorites."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponseDto
+                {
+                    Code = 500,
+                    Message = $"Failed to add post to favorites: {ex.Message}"
+                };
+            }
+        }
+
+        public async Task<BaseResponseDto> RemovePostFromFavorites(SetFavoriteRequest request)
+        {
+            try
+            {
+                bool isUser = _dbContext.Users.Any(x => x.Id == request.UserId);
+                if (!isUser)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "User not found."
+                    };
+                }
+
+                bool isPost = _dbContext.SalePosts.Any(x => x.Id == request.PostId);
+                if (!isPost)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "Post not found."
+                    };
+                }
+
+                var favorite = _dbContext.Favorites
+                    .FirstOrDefault(x => x.UserId == request.UserId && x.PostId == request.PostId);
+
+                if (favorite == null)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "Post is not in favorites."
+                    };
+                }
+
+                _dbContext.Favorites.Remove(favorite);
+                await _dbContext.SaveChangesAsync();
+
+                return new BaseResponseDto
+                {
+                    Code = 200,
+                    Message = "Post removed from favorites."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponseDto
+                {
+                    Code = 500,
+                    Message = $"Failed to remove post from favorites: {ex.Message}"
+                };
+            }
+        }
+
+
+       
+
     }
 }
