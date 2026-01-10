@@ -1,8 +1,8 @@
 ﻿using malBazar.Interfaces;
 using malBazarLib.Dtos;
 using malBazarLib.Entities;
+using malBazarLib.Enum;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 namespace malBazar.Services
 {
@@ -51,7 +51,7 @@ namespace malBazar.Services
             try
             {
                 BaseResponseDto<List<SalePost>> response = new BaseResponseDto<List<SalePost>>();
-                response.Data = await _dbContext.SalePosts.Include(x => x.Images).ToListAsync();
+                response.Data = await _dbContext.SalePosts.Where(x=> x.Status == SalePostStatus.Active).Include(x => x.Images).ToListAsync();
                 return response;
             }
             catch (Exception ex)
@@ -68,7 +68,7 @@ namespace malBazar.Services
                 BaseResponseDto<List<SalePost>> response = new BaseResponseDto<List<SalePost>>();
                 response.Data = await _dbContext.Favorites
                     .Include(x => x.SalePost)
-                    .Where(x=> x.UserId == userId)
+                    .Where(x=> x.UserId == userId && x.SalePost.Status == SalePostStatus.Active)
                     .Select(x=>x.SalePost)
                     .ToListAsync();
                 return response;
@@ -96,7 +96,7 @@ namespace malBazar.Services
                 }
 
                 var posts = await _dbContext.SalePosts
-                    .Where(x => x.UserId == userId)
+                    .Where(x => x.UserId == userId && x.Status != SalePostStatus.Deleted)
                     .OrderByDescending(x => x.CreateDate)
                     .ToListAsync();
 

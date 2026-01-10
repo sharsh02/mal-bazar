@@ -2,6 +2,7 @@
 using malBazar.Interfaces;
 using malBazarLib.Dtos;
 using malBazarLib.Entities;
+using malBazarLib.Enum;
 using Microsoft.EntityFrameworkCore;
 
 namespace malBazar.Services
@@ -192,8 +193,111 @@ namespace malBazar.Services
             }
         }
 
+        public async Task<BaseResponseDto> ChangePostStatus(
+            int postId,
+            int userId,
+            SalePostStatus status)
+        {
+            try
+            {
+                var post = await _dbContext.SalePosts
+                    .FirstOrDefaultAsync(x => x.Id == postId && x.UserId == userId);
 
-       
+                if (post == null)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "Post not found."
+                    };
+                }
+
+                post.Status = status;
+
+                await _dbContext.SaveChangesAsync();
+
+                return new BaseResponseDto
+                {
+                    Code = 200,
+                    Message = $"Post status changed to {status}."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponseDto
+                {
+                    Code = 500,
+                    Message = $"Failed to change post status: {ex.Message}"
+                };
+            }
+        }
+
+        public async Task<BaseResponseDto> EditPost(EditSalePostRequest request)
+        {
+            try
+            {
+                var post = await _dbContext.SalePosts
+                    .FirstOrDefaultAsync(x => x.Id == request.PostId && x.UserId == request.UserId);
+
+                if (post == null)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 404,
+                        Message = "Post not found."
+                    };
+                }
+
+                bool isRegionExists = await _dbContext.Regions
+                    .AnyAsync(x => x.Id == request.RegionId);
+
+                if (!isRegionExists)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 400,
+                        Message = "Invalid region."
+                    };
+                }
+
+                bool isCategoryExists = await _dbContext.Categories
+                    .AnyAsync(x => x.Id == request.CategoryId);
+
+                if (!isCategoryExists)
+                {
+                    return new BaseResponseDto
+                    {
+                        Code = 400,
+                        Message = "Invalid category."
+                    };
+                }
+                post.RegionId = request.RegionId;
+                post.CategoryId = request.CategoryId;
+                post.Age = request.Age;
+                post.Title = request.Title;
+                post.Description = request.Description;
+                post.Weight = request.Weight;
+                post.Price = request.Price;
+                post.Currency = request.Currency;
+
+                await _dbContext.SaveChangesAsync();
+
+                return new BaseResponseDto
+                {
+                    Code = 200,
+                    Message = "Post updated successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BaseResponseDto
+                {
+                    Code = 500,
+                    Message = $"Failed to update post: {ex.Message}"
+                };
+            }
+        }
+
 
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using malBazarLib.Enum;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -42,6 +43,8 @@ namespace malBazarLib.Entities
         public string Currency { get; set; }
         [Column("create_date")]
         public DateTime CreateDate { get; set; }
+        [Column("status")]
+        public SalePostStatus Status { get; set; }
 
         [ForeignKey("UserId")]
         public User User { get; set; }

@@ -2,6 +2,7 @@
 using malBazar.Interfaces;
 using malBazar.Services;
 using malBazarLib.Dtos;
+using malBazarLib.Enum;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -52,6 +53,31 @@ namespace malBazar.Controllers
         public async Task<BaseResponseDto> GetPostsByUser(int userId)
         {
             return await _informationService.GetPostsByUser(userId);
+        }
+        [HttpPost("RemovePost")]
+        [Authorize]
+        public async Task<BaseResponseDto> RemovePost(ChengeStatusDto request) 
+        {
+            return await _postManageService.ChangePostStatus(request.postId, request.userId, SalePostStatus.Deleted);
+        }
+        
+        [HttpPost("SuspendPost")]
+        [Authorize]
+        public async Task<BaseResponseDto> SuspendPost(ChengeStatusDto request)
+        {
+            return await _postManageService.ChangePostStatus(request.postId, request.userId, SalePostStatus.Suspended);
+        }
+        [HttpPost("ActivatePost")]
+        [Authorize]
+        public async Task<BaseResponseDto> ActivatePost(ChengeStatusDto request)
+        {
+            return await _postManageService.ChangePostStatus(request.postId, request.userId, SalePostStatus.Active);
+        }
+        [HttpPost("EditPost")]
+        [Authorize]
+        public async Task<BaseResponseDto> EditPost(EditSalePostRequest request)
+        {
+            return await _postManageService.EditPost(request);
         }
     }
 }
